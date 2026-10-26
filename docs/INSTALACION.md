@@ -44,7 +44,7 @@ web/                      la PWA (lo que publica Cloudflare)
 functions/api/food.js     función de Cloudflare que llama a la IA
 supabase/schema.sql       tablas + seguridad por usuario
 supabase/functions/health-ingest/index.ts   recibe datos del Atajo
-n8n/modos-gym-notion.json flujo para importar en n8n
+n8n/hodie-notion.json flujo para importar en n8n
 n8n/sync-notion.js        el mismo código del nodo, legible
 wrangler.toml             binding de Workers AI
 ```
@@ -61,10 +61,10 @@ wrangler.toml             binding de Workers AI
 5. **Authentication → Sign In / Providers → Email**: desactiva *Confirm email* (o confírmalo desde tu correo).
 
 ### 2. GitHub (5 min)
-1. Crea un repo **privado** `modos-gym` y sube esta carpeta:
+1. El repo **privado** ya existe: `littleGreen73/Hodie`. Si lo creas de nuevo:
    ```bash
-   cd modos-gym && git init && git add . && git commit -m "MVP" \
-   && git branch -M main && git remote add origin git@github.com:TU_USUARIO/modos-gym.git && git push -u origin main
+   cd Hodie && git init && git add . && git commit -m "MVP" \
+   && git branch -M main && git remote add origin git@github.com:TU_USUARIO/Hodie.git && git push -u origin main
    ```
 
 ### 3. Cloudflare Pages + IA (10 min)
@@ -73,7 +73,7 @@ wrangler.toml             binding de Workers AI
 3. **Settings → Bindings → Add → Workers AI**, nombre **`AI`** (si no lo coge del `wrangler.toml`).
 4. **Settings → Variables and secrets**: `SUPABASE_URL` y `SUPABASE_ANON_KEY` (los mismos que en `config.js`).
    Opcional: `GEMINI_API_KEY` (aistudio.google.com) para usar Gemini en vez de Llama; reconoce mejor los platos, pero en el plan gratuito Google puede usar los datos.
-5. Vuelve a desplegar (**Deployments → Retry**). Tendrás `https://modos-gym.pages.dev`.
+5. Vuelve a desplegar (**Deployments → Retry**). Tendrás `https://hodie.pages.dev`.
 
 ### 4. Crear tu usuario y cerrar el registro (2 min)
 1. Abre la URL, pulsa **Crear cuenta** con tu email.
@@ -119,7 +119,7 @@ npx n8n
 # o con Docker
 docker run -d --name n8n --restart unless-stopped -p 5678:5678 -v n8n_data:/home/node/.n8n n8nio/n8n
 ```
-1. Abre http://localhost:5678 → **Workflows → Import from file** → `n8n/modos-gym-notion.json`.
+1. Abre http://localhost:5678 → **Workflows → Import from file** → `n8n/hodie-notion.json`.
 2. En el nodo **Copiar a Notion** rellena el bloque `CFG`: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `NOTION_TOKEN` (los ids de las bases ya están puestos).
 3. **Execute workflow** para probar → luego actívalo. Copia cada 30 min; si el Mac estaba apagado, al encender se pone al día (lo pendiente queda marcado en Supabase).
 

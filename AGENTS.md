@@ -3,20 +3,17 @@
 Hodie es una PWA personal (entreno, comida, cuerpo, diario, ánimo, hábitos y tareas) con versión Pro futura para entrenadores y nutricionistas.
 
 ## Antes de tocar nada
-1. Lee `.specify/memory/constitution.md` (manda sobre todo lo demás) y `docs/vision.md`.
-2. Responde y escribe siempre en español: código comentado, specs, planes, tareas y textos de la interfaz.
-3. No implementes nada sin `spec.md` aprobada en `specs/NNN-nombre/`.
+1. Lee `docs/vision.md`. Los principios del producto (mandan sobre todo lo demás) y las specs viven en la bóveda de conocimiento, no en este repo.
+2. Responde y escribe siempre en español: código comentado, planes, tareas y textos de la interfaz.
+3. No implementes nada sin spec aprobada: la spec de cada tarea (sus `FR` y `SC`) viene en el cuerpo de su issue de GitHub.
 
-## Flujo Spec Kit (skills en `.agents/skills`)
-`$speckit-clarify` → `$speckit-plan` → `$speckit-tasks` → `$speckit-analyze` → `$speckit-implement`.
-Trabaja una spec cada vez, en una rama con su mismo nombre (p. ej. `004-ux-simple`), para que los scripts encuentren la carpeta.
+## Flujo de trabajo
+Una issue cada vez (`[T-xxx] Título`), en una rama `feat/T-xxx-slug` (o `fix/`, `chore/`). Commits `tipo(T-xxx): descripción` y `Closes #N` en el commit o PR final.
 
-## Orden de implementación (MVP)
-1. `specs/004-ux-simple` — Hoy en una columna, botón «+» global, «Cerrar el día» en una hoja, Progreso en una pantalla.
-2. `specs/001-ciclos-y-nutricion` — solo la parte de mesociclo (el macrociclo es fase Estándar).
-Después (Estándar): 002 recetas, 003 fichas de ejercicio. Luego (Pro): 005.
+## Orden de implementación
+Sigue los milestones: F1 · MVP (specs 004 y 001 mesociclo), F2 · Estándar (002 recetas, 003 fichas; macrociclo cuando esté especificado), F3 · Pro (005).
 
-## Stack (no cambiar sin justificarlo en plan.md)
+## Stack (no cambiar sin justificarlo en la issue o en el TEC-01)
 - `web/`: PWA sin build, ES modules, service worker. Sin frameworks ni dependencias npm en el cliente.
 - `supabase/schema.sql`: Postgres con RLS `own_rows` por usuario; las tablas nuevas siguen el mismo patrón y el trigger `mark_unsynced`.
 - `supabase/functions/health-ingest`: entrada de Apple Salud (Atajo de iOS).

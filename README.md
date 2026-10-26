@@ -52,19 +52,18 @@ Hodie/
 ├── functions/api/       # Función de Cloudflare para la IA de comida
 ├── supabase/            # Esquema SQL con RLS y Edge Function health-ingest
 ├── n8n/                 # Flujo de copia Supabase → Notion
-├── specs/               # Specs de Spec Kit (001–005)
 ├── docs/
 │   ├── vision.md        # Visión, versiones y fases
 │   └── INSTALACION.md   # Puesta en marcha paso a paso y uso diario
-├── .specify/            # Spec Kit: constitución, plantillas y scripts
-├── .agents/skills/      # Skills de Spec Kit para Codex
 ├── AGENTS.md · CLAUDE.md
 ├── wrangler.toml
 └── README.md
 ```
 
-Antes de proponer cambios, lee `.specify/memory/constitution.md` y
-`docs/vision.md`. Nada se implementa sin `spec.md` aprobada.
+Las specs, los principios del producto, los requisitos y el plan técnico
+(TEC-01) viven en la bóveda de conocimiento; la spec de cada tarea llega en
+su issue de GitHub. Antes de proponer cambios, lee `docs/vision.md`. Nada se
+implementa sin spec aprobada.
 
 ## Convenciones
 
