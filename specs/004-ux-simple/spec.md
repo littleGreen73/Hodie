@@ -119,6 +119,19 @@ Por la noche abro «Cerrar el día» (desde Hoy o Diario) y, en una única hoja,
 - **SC-004**: Los hábitos automáticos nunca piden marcarse cuando el dato del día ya ha llegado.
 - **SC-005**: Durante el MVP, lo usas 21 de 28 días (puerta de la fase).
 
+## Comprobación contra la constitución
+
+- [x] I · Un solo lugar: reordena pantallas existentes; no añade apps ni pestañas.
+- [x] II · Cinco pestañas: FR-012 las fija; el selector Semana sale de Hoy (Hoy NO crece) y Progreso pierde sus sub-pestañas.
+- [x] III · Dos toques: ánimo 2, hábito 1; la comida por foto cuesta 3 y está justificada en FR-008.
+- [x] IV · Lo automático no se pregunta: FR-011 (hábitos automáticos).
+- [x] V · Sin IA de pago: no añade IA; la foto de comida ya usa IA gratuita y tiene alternativa manual (buscar, código de barras, texto).
+- [x] VI · Offline primero: caso límite «Sin conexión».
+- [x] VII · Estilo Apple, sin emoji ni serif.
+- [x] VIII · Todo en español.
+- [x] IX · Gratis útil: todo lo de esta spec está en Gratis.
+- [x] X · Criterios comprobables: SC-001 a SC-005.
+
 ## Supuestos
 
 - El único usuario del MVP es Luis Miguel, en un iPhone con la PWA instalada.

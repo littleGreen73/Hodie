@@ -145,6 +145,19 @@ Planifico una temporada encadenando bloques y veo la curva de peso prevista fren
 - **SC-004**: La sugerencia semanal nunca cambia el objetivo sin confirmación.
 - **SC-005**: Las semanas de descarga reducen un 40 % las series sin intervención del usuario.
 
+## Comprobación contra la constitución
+
+- [x] I · Un solo lugar: vive en Entreno y Comida; no crea pantallas nuevas fuera de ellas.
+- [x] II · Cinco pestañas: el mesociclo vive en Entreno, arriba de la vista principal; las rutinas pasan a un toque (spec 004), así que Entreno NO crece. Hoy solo muestra una línea de bloque y objetivo.
+- [x] III · Dos toques: crear un mesociclo no es una acción diaria (SC-001: < 1 min, ≤ 4 pantallas); aceptar o ignorar la sugerencia semanal cuesta 1 toque.
+- [x] IV · Lo automático no se pregunta: el objetivo del día, el tipo de día y la descarga se deducen (FR-008 a FR-011).
+- [x] V · Sin IA de pago: no usa IA.
+- [x] VI · Offline primero y Supabase con RLS + copia a Notion: FR-014.
+- [x] VII · Estilo Apple, sin emoji ni serif.
+- [x] VIII · Todo en español.
+- [x] IX · Gratis útil: un mesociclo activo en Gratis; el macrociclo (historia 6) es de Estándar.
+- [x] X · Criterios comprobables: SC-001 a SC-005.
+
 ## Supuestos
 
 - Los modos actuales se mantienen y se reutilizan como el modo de cada semana del microciclo.
