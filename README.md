@@ -41,19 +41,30 @@ Atajos de iOS para Apple Salud y n8n para la copia en Notion.
 ### Referencias
 
 - Bóveda de conocimiento: `DESARROLLO_IA/PROYECTOS/bovedas Conocimiento/Hodie-vault`.
-- Código y specs previos: repositorio `hodie-codex`, guardado en la bóveda en
-  `02_Requisitos_y_Consultoria/inputs_cliente/hodie-codex`.
+- El código y las specs vienen del repositorio anterior `hodie-codex`
+  (commit `e07de46`), que sustituye este repo.
 
 ## Estructura
 
 ```
 Hodie/
-├── docs/         # Documentación, decisiones y notas del proyecto
-├── .editorconfig # Formato común de los ficheros
-├── .gitattributes
-├── .gitignore
+├── web/                 # La PWA (lo que publica Cloudflare Pages)
+├── functions/api/       # Función de Cloudflare para la IA de comida
+├── supabase/            # Esquema SQL con RLS y Edge Function health-ingest
+├── n8n/                 # Flujo de copia Supabase → Notion
+├── specs/               # Specs de Spec Kit (001–005)
+├── docs/
+│   ├── vision.md        # Visión, versiones y fases
+│   └── INSTALACION.md   # Puesta en marcha paso a paso y uso diario
+├── .specify/            # Spec Kit: constitución, plantillas y scripts
+├── .agents/skills/      # Skills de Spec Kit para Codex
+├── AGENTS.md · CLAUDE.md
+├── wrangler.toml
 └── README.md
 ```
+
+Antes de proponer cambios, lee `.specify/memory/constitution.md` y
+`docs/vision.md`. Nada se implementa sin `spec.md` aprobada.
 
 ## Convenciones
 

@@ -1,0 +1,56 @@
+{
+  "name": "Modos Gym → Notion",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "name": "Cada 30 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a1b2c3d4-0001-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Supabase → Notion. Código del nodo \"Code\" de n8n (modo \"Run Once for All Items\", JavaScript).\n// Copia lo pendiente (notion_synced_at vacío) y luego lo marca como copiado. Si una fila cambia en\n// Supabase vuelve a quedar pendiente y se actualiza la misma página de Notion (busca por \"Supabase ID\").\n\n// ======== CONFIGURA AQUÍ ========\nconst CFG = {\n  SUPABASE_URL: \"https://TU-PROYECTO.supabase.co\",\n  SUPABASE_SERVICE_KEY: \"TU_SERVICE_ROLE_KEY\",      // Project Settings → API → service_role (secreta)\n  NOTION_TOKEN: \"ntn_TU_TOKEN\",                     // notion.so/profile/integrations → Internal integration\n  DB: {                                             // ya creadas en tu Notion, página \"Modos Gym · Métricas\"\n    entrenos: \"ab9150b9fb3944b09a1d158067127cb1\",\n    comidas: \"1bbe8c4c656e40c6a819b05b711f2ad0\",\n    cuerpo: \"20d7443df37745c1b189a59420dd3b75\",\n    resumen: \"846925031e084c2f9967ba2e423c778b\",\n  },\n  TZ: \"Europe/Madrid\",\n  BATCH: 80, // filas por tabla y ejecución (Notion admite ~3 peticiones/s)\n};\n// ================================\n\nconst helpers = this?.helpers;\nasync function http(method, url, headers, body) {\n  if (helpers?.httpRequest) {\n    return helpers.httpRequest({ method, url, headers, body, json: true, returnFullResponse: false });\n  }\n  const r = await fetch(url, { method, headers: { \"content-type\": \"application/json\", ...headers }, body: body ? JSON.stringify(body) : undefined });\n  const t = await r.text();\n  if (!r.ok) throw new Error(`${method} ${url} → ${r.status} ${t.slice(0, 300)}`);\n  return t ? JSON.parse(t) : null;\n}\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst SB = { apikey: CFG.SUPABASE_SERVICE_KEY, authorization: `Bearer ${CFG.SUPABASE_SERVICE_KEY}` };\nconst NH = { authorization: `Bearer ${CFG.NOTION_TOKEN}`, \"notion-version\": \"2022-06-28\", \"content-type\": \"application/json\" };\nconst sb = (path) => http(\"GET\", `${CFG.SUPABASE_URL}/rest/v1/${path}`, SB);\nconst sbPatch = (table, filter, body) => http(\"PATCH\", `${CFG.SUPABASE_URL}/rest/v1/${table}?${filter}`, { ...SB, prefer: \"return=minimal\", \"content-type\": \"application/json\" }, body);\n\n// Límites del día en hora de Madrid (con su desfase real, también en cambio de hora)\nfunction bounds(day) {\n  const off = new Intl.DateTimeFormat(\"en\", { timeZone: CFG.TZ, timeZoneName: \"longOffset\" })\n    .formatToParts(new Date(`${day}T12:00:00Z`)).find((p) => p.type === \"timeZoneName\").value.replace(\"GMT\", \"\") || \"+00:00\";\n  const enc = encodeURIComponent(off);\n  return { from: `${day}T00:00:00${enc}`, to: `${day}T23:59:59${enc}` };\n}\nconst localDay = (iso) => new Intl.DateTimeFormat(\"sv-SE\", { timeZone: CFG.TZ }).format(new Date(iso));\nconst T = (s) => ({ title: [{ text: { content: String(s ?? \"\").slice(0, 200) } }] });\nconst R = (s) => ({ rich_text: [{ text: { content: String(s ?? \"\").slice(0, 1900) } }] });\nconst N = (x) => ({ number: x === null || x === undefined || x === \"\" ? null : Math.round(Number(x) * 10) / 10 });\nconst S = (s) => (s ? { select: { name: String(s).slice(0, 100).replace(/,/g, \" \") } } : { select: null });\nconst D = (iso, withTime = true) => ({ date: { start: withTime ? iso : String(iso).slice(0, 10), time_zone: withTime ? CFG.TZ : undefined } });\nconst Dt = (iso) => ({ date: { start: new Intl.DateTimeFormat(\"sv-SE\", { timeZone: CFG.TZ, dateStyle: \"short\", timeStyle: \"medium\" }).format(new Date(iso)).replace(\" \", \"T\") } });\n\nasync function upsertPage(dbId, key, properties) {\n  const q = await http(\"POST\", `https://api.notion.com/v1/databases/${dbId}/query`, NH,\n    { filter: { property: \"Supabase ID\", rich_text: { equals: key } }, page_size: 1 });\n  await sleep(340);\n  if (q.results?.length) await http(\"PATCH\", `https://api.notion.com/v1/pages/${q.results[0].id}`, NH, { properties });\n  else await http(\"POST\", \"https://api.notion.com/v1/pages\", NH, { parent: { database_id: dbId }, properties: { ...properties, \"Supabase ID\": R(key) } });\n  await sleep(340);\n}\n\nconst log = [];\nconst touchedDays = new Set();\n\n// 1) Entrenos\nconst workouts = await sb(`workouts?notion_synced_at=is.null&order=started_at.asc&limit=${CFG.BATCH}`);\nfor (const w of workouts) {\n  const sets = await sb(`workout_sets?workout_id=eq.${encodeURIComponent(w.id)}&select=exercise_name,set_type,kg,reps&order=set_index.asc`);\n  const work = sets.filter((s) => s.set_type !== \"warmup\");\n  const byEx = {};\n  work.forEach((s) => (byEx[s.exercise_name] ||= []).push(`${s.kg}×${s.reps}`));\n  const mins = w.ended_at ? Math.round((new Date(w.ended_at) - new Date(w.started_at)) / 60000) : null;\n  await upsertPage(CFG.DB.entrenos, w.id, {\n    Rutina: T(w.routine_name), Fecha: Dt(w.started_at), Modo: S(w.mode_name), \"Volumen kg\": N(w.volume_kg),\n    \"Duración min\": N(mins), Series: N(work.length), Origen: S(w.source),\n    Ejercicios: R(Object.entries(byEx).map(([n, xs]) => `${n}: ${xs.join(\", \")}`).join(\"\\n\")),\n  });\n  await sbPatch(\"workouts\", `id=eq.${encodeURIComponent(w.id)}`, { notion_synced_at: new Date().toISOString() });\n  touchedDays.add(localDay(w.started_at));\n}\nlog.push(`entrenos: ${workouts.length}`);\n\n// 2) Comidas\nconst foods = await sb(`food_log?notion_synced_at=is.null&order=eaten_at.asc&limit=${CFG.BATCH}`);\nfor (const f of foods) {\n  await upsertPage(CFG.DB.comidas, f.id, {\n    Alimento: T(f.name), Fecha: Dt(f.eaten_at), Comida: S(f.meal), Gramos: N(f.grams), kcal: N(f.kcal),\n    \"Proteína g\": N(f.protein), \"Hidratos g\": N(f.carbs), \"Grasa g\": N(f.fat), Origen: S(f.source),\n  });\n  await sbPatch(\"food_log\", `id=eq.${encodeURIComponent(f.id)}`, { notion_synced_at: new Date().toISOString() });\n  touchedDays.add(localDay(f.eaten_at));\n}\nlog.push(`comidas: ${foods.length}`);\n\n// 3) Cuerpo (peso/composición) + actividad diaria de Salud, una fila por día\nconst body = await sb(`body_metrics?notion_synced_at=is.null&order=measured_at.asc&limit=${CFG.BATCH}`);\nconst health = await sb(`daily_health?notion_synced_at=is.null&order=day.asc&limit=${CFG.BATCH}`);\nconst days = new Set([...body.map((b) => localDay(b.measured_at)), ...health.map((h) => h.day)]);\nfor (const day of days) {\n  const { from, to } = bounds(day);\n  const [b] = await sb(`body_metrics?measured_at=gte.${from}&measured_at=lte.${to}&order=measured_at.desc&limit=1`);\n  const [h] = await sb(`daily_health?day=eq.${day}&limit=1`);\n  await upsertPage(CFG.DB.cuerpo, `dia:${day}`, {\n    \"Día\": T(day), Fecha: D(day, false), \"Peso kg\": N(b?.weight_kg), \"Grasa %\": N(b?.body_fat_pct),\n    \"Masa magra kg\": N(b?.lean_mass_kg), IMC: N(b?.bmi), Pasos: N(h?.steps), \"kcal activas\": N(h?.active_kcal), Origen: S(b?.source || \"salud\"),\n  });\n  touchedDays.add(day);\n}\nfor (const b of body) await sbPatch(\"body_metrics\", `id=eq.${encodeURIComponent(b.id)}`, { notion_synced_at: new Date().toISOString() });\nfor (const h of health) await sbPatch(\"daily_health\", `day=eq.${h.day}&user_id=eq.${h.user_id}`, { notion_synced_at: new Date().toISOString() });\nlog.push(`días de cuerpo: ${days.size}`);\n\n// 4) Resumen diario de cada día que ha cambiado\nfor (const day of touchedDays) {\n  const { from, to } = bounds(day);\n  const fs = await sb(`food_log?eaten_at=gte.${from}&eaten_at=lte.${to}&select=kcal,protein,carbs,fat`);\n  const ws = await sb(`workouts?started_at=gte.${from}&started_at=lte.${to}&select=volume_kg`);\n  const [b] = await sb(`body_metrics?measured_at=gte.${from}&measured_at=lte.${to}&order=measured_at.desc&limit=1&select=weight_kg`);\n  const sum = (k) => fs.reduce((a, x) => a + Number(x[k] || 0), 0);\n  await upsertPage(CFG.DB.resumen, `resumen:${day}`, {\n    \"Día\": T(day), Fecha: D(day, false), \"kcal comidas\": N(sum(\"kcal\")), \"Proteína g\": N(sum(\"protein\")),\n    \"Hidratos g\": N(sum(\"carbs\")), \"Grasa g\": N(sum(\"fat\")), Entrenos: N(ws.length),\n    \"Volumen kg\": N(ws.reduce((a, x) => a + Number(x.volume_kg || 0), 0)), \"Peso kg\": N(b?.weight_kg),\n  });\n}\nlog.push(`resúmenes: ${touchedDays.size}`);\n\nreturn [{ json: { ok: true, resumen: log.join(\" · \"), at: new Date().toISOString() } }];\n"
+      },
+      "name": "Copiar a Notion",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "id": "a1b2c3d4-0001-4000-8000-000000000002"
+    }
+  ],
+  "connections": {
+    "Cada 30 min": {
+      "main": [
+        [
+          {
+            "node": "Copiar a Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "active": false
+}

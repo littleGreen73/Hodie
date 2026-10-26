@@ -16,3 +16,8 @@ desktop.ini
 # Logs y temporales
 *.log
 tmp/
+
+# Herramientas
+node_modules/
+.wrangler/
+.dev.vars
