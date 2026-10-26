@@ -21,7 +21,10 @@ export async function analyze({ file, text }) {
     body: JSON.stringify(body),
   });
   const out = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(out.error || "No se pudo analizar");
+  if (!r.ok) {
+    if (out.detail) console.error("/api/food:", out.detail);
+    throw new Error(out.detail ? `${out.error} (${out.detail})` : out.error || "No se pudo analizar");
+  }
   return out; // { items:[{name, grams, kcal100, p100, c100, f100}], confidence }
 }
 
