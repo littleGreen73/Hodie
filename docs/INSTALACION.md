@@ -55,10 +55,14 @@ wrangler.toml             binding de Workers AI
 
 ### 1. Supabase (10 min)
 1. Crea un proyecto en supabase.com (región Europa, p. ej. Frankfurt).
+   En el asistente de creación deja marcadas **Enable Data API**, **Automatically expose new tables** y **Enable automatic RLS**: el esquema no lleva `GRANT`, así que sin ellas las tablas no responden.
 2. **SQL Editor → New query**, pega `supabase/schema.sql` y pulsa **Run**.
-3. **Project Settings → API**: copia `Project URL`, `anon public` y `service_role` (esta última es secreta, solo para n8n y la función).
-4. Pon `Project URL` y `anon` en `web/config.js`.
-5. **Authentication → Sign In / Providers → Email**: desactiva *Confirm email* (o confírmalo desde tu correo).
+3. **Project Settings → API Keys**, pestaña **Legacy anon, service_role API keys**: copia `anon public` y `service_role` (esta última es secreta, solo para n8n y `health-ingest`; nunca en el repo ni en el chat). El `Project URL` está en **Project Settings → Data API** (`https://<ref>.supabase.co`).
+4. Pon `Project URL` y `anon` en `web/config.js` (la anon es pública por diseño; la protege la RLS).
+5. **Authentication → Sign In / Providers → Email**: desactiva *Confirm email*.
+6. Comprueba que las tablas `workouts`, `food_log`, `body_metrics` y `daily_health` responden 200 con la clave anon.
+
+Proyecto actual: ref `wiwqqbcfpsamqulvnwed`, `https://wiwqqbcfpsamqulvnwed.supabase.co`.
 
 ### 2. GitHub (5 min)
 1. El repo **privado** ya existe: `littleGreen73/Hodie`. Si lo creas de nuevo:
@@ -76,8 +80,9 @@ wrangler.toml             binding de Workers AI
 5. Vuelve a desplegar (**Deployments → Retry**). Tendrás `https://hodie.pages.dev`.
 
 ### 4. Crear tu usuario y cerrar el registro (2 min)
-1. Abre la URL, pulsa **Crear cuenta** con tu email.
-2. En Supabase: **Authentication → Sign In / Providers** → desactiva **Allow new users to sign up**. Así nadie más puede crear cuenta ni gastar tu cuota de IA.
+1. En Supabase: **Authentication → Users → Add user → Create new user**, con tu correo y contraseña y **Auto Confirm User** marcado. Guarda el **UID** (lo usa `health-ingest` en T-006).
+2. En **Authentication → Sign In / Providers** deja desactivado **Allow new users to sign up**. Así nadie más puede crear cuenta ni gastar tu cuota de IA. Con el registro cerrado, el usuario solo se crea a mano desde el panel.
+3. Abre la URL de la app e inicia sesión con ese usuario.
 
 ### 5. Instalar en el iPhone (1 min)
 Safari → abre la URL → **Compartir → Añadir a pantalla de inicio**. Se abre a pantalla completa como una app.
