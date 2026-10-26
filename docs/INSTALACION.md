@@ -77,7 +77,8 @@ Proyecto actual: ref `wiwqqbcfpsamqulvnwed`, `https://wiwqqbcfpsamqulvnwed.supab
 3. **Settings → Bindings → Add → Workers AI**, nombre **`AI`** (si no lo coge del `wrangler.toml`).
 4. **Settings → Variables and secrets**: `SUPABASE_URL` y `SUPABASE_ANON_KEY` (los mismos que en `config.js`).
    Opcional: `GEMINI_API_KEY` (aistudio.google.com) para usar Gemini en vez de Llama; reconoce mejor los platos, pero en el plan gratuito Google puede usar los datos.
-5. Vuelve a desplegar (**Deployments → Retry**). Tendrás `https://hodie.pages.dev`.
+5. Vuelve a desplegar (**Deployments → Retry**). Si `hodie` ya está cogido, Cloudflare añade un sufijo; la URL actual es `https://hodie-90g.pages.dev`.
+   En cuentas nuevas, **Create application** muestra primero Workers: usa el enlace **Continue to Pages** (flujo legacy), porque `functions/` y `wrangler.toml` son de Pages.
 
 ### 4. Crear tu usuario y cerrar el registro (2 min)
 1. En Supabase: **Authentication → Users → Add user → Create new user**, con tu correo y contraseña y **Auto Confirm User** marcado. Guarda el **UID** (lo usa `health-ingest` en T-006).
