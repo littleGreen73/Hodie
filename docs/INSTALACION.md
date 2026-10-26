@@ -77,6 +77,7 @@ Proyecto actual: ref `wiwqqbcfpsamqulvnwed`, `https://wiwqqbcfpsamqulvnwed.supab
 3. **Settings → Bindings → Add → Workers AI**, nombre **`AI`** (si no lo coge del `wrangler.toml`).
 4. **Settings → Variables and secrets**: `SUPABASE_URL` y `SUPABASE_ANON_KEY` (los mismos que en `config.js`).
    Opcional: `GEMINI_API_KEY` (aistudio.google.com) para usar Gemini en vez de Llama; reconoce mejor los platos, pero en el plan gratuito Google puede usar los datos.
+   **Estado actual: pendiente.** Hodie funciona solo con Llama (Workers AI). Para activar Gemini más adelante: crea la clave en aistudio.google.com → **Get API key**, añádela en Cloudflare como `GEMINI_API_KEY` (tipo **Secret**, Production) y haz **Retry deployment**. Nunca la guardes en el repo.
 5. Vuelve a desplegar (**Deployments → Retry**). Si `hodie` ya está cogido, Cloudflare añade un sufijo; la URL actual es `https://hodie-90g.pages.dev`.
    En cuentas nuevas, **Create application** muestra primero Workers: usa el enlace **Continue to Pages** (flujo legacy), porque `functions/` y `wrangler.toml` son de Pages.
 
