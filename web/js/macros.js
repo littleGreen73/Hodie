@@ -44,6 +44,30 @@ export function adaptiveTdee(food, body) {
   return Math.round(intake - ((m2 - m1) / spanDays) * 7700);
 }
 
+/** Ajuste de calorías por tipo de mesociclo (FR-003). */
+export const MESO_AJUSTE = { volumen: 0.1, definicion: -0.2, mantenimiento: 0, fuerza: 0 };
+
+/** Grasa mínima: 0,8 g/kg de peso y 22 % de las kcal (FR-006). */
+const grasaMinima = (peso, kcal) => Math.round(Math.max(peso * 0.8, (kcal * 0.22) / 9));
+
+/**
+ * Objetivo de calorías y macros de un mesociclo (FR-003 a FR-007). Lógica pura, sin perfil ni datos.
+ * `basal` manda sobre las fórmulas; `masaMagra` activa Katch-McArdle y `gastoReal` pondera al 70 %.
+ */
+export function objetivoBloque({ peso, basal, actividad = 1.55, tipo, masaMagra = null, gastoReal = null, modo = null }) {
+  const bmr = basal ?? (masaMagra ? 370 + 21.6 * masaMagra : null);
+  if (bmr === null) throw new Error("Falta el metabolismo basal o la masa magra");
+  const formula = Math.round(bmr * actividad);
+  const tdee = gastoReal ? Math.round(gastoReal * 0.7 + formula * 0.3) : formula;
+  const kcal = Math.round(tdee * (1 + (MESO_AJUSTE[tipo] ?? 0)));
+  const protein = Math.round(tipo === "definicion" && masaMagra ? masaMagra * 2.6 : peso * (tipo === "definicion" ? 2.2 : 2.0));
+  let fat = grasaMinima(peso, kcal);
+  const bias = Number(modo?.carb_bias || 0);
+  if (bias) fat = Math.max(fat, Math.round(fat - ((kcal * 0.05) / 9) * bias));
+  const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  return { kcal, protein, carbs, fat, tdee, formula, basal: Math.round(bmr) };
+}
+
 export function targets(profile, body, food, mode) {
   const t = weightTrend(body);
   if (!profile || !t || !profile.height_cm || !profile.birth_year) return null;
@@ -58,13 +82,13 @@ export function targets(profile, body, food, mode) {
   let kcal = Math.round(tdee * (1 + GOALS[goal]));
 
   const protein = Math.round(goal === "cut" && t.lean ? t.lean * 2.6 : w * (goal === "cut" ? 2.2 : 2.0));
-  let fat = Math.round(Math.max(w * 0.8, (kcal * 0.22) / 9));
+  let fat = grasaMinima(w, kcal);
   kcal += Number(profile.kcal_offset || 0); // ajustes aplicados a mano, siempre en hidratos
   let carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
   // Ciclado según el modo de la semana: pasa ~5 % de las calorías entre grasa e hidratos
   const bias = Number(mode?.carb_bias || 0);
   if (bias) {
-    fat = Math.max(Math.round(w * 0.7), Math.round(fat - ((kcal * 0.05) / 9) * bias));
+    fat = Math.max(grasaMinima(w, kcal), Math.round(fat - ((kcal * 0.05) / 9) * bias));
     carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4)); // mismas calorías, otro reparto
   }
 
