@@ -19,5 +19,6 @@ tmp/
 
 # Herramientas
 node_modules/
+test-results/
 .wrangler/
 .dev.vars
