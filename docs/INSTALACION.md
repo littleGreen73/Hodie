@@ -62,7 +62,7 @@ wrangler.toml             binding de Workers AI
 5. **Authentication → Sign In / Providers → Email**: desactiva *Confirm email*.
 6. Comprueba que las tablas `workouts`, `food_log`, `body_metrics` y `daily_health` responden 200 con la clave anon.
 
-Proyecto actual: ref `wiwqqbcfpsamqulvnwed`, `https://wiwqqbcfpsamqulvnwed.supabase.co`.
+El proyecto actual es el que figura en `web/config.js`.
 
 ### 2. GitHub (5 min)
 1. El repo **privado** ya existe: `littleGreen73/Hodie`. Si lo creas de nuevo:
