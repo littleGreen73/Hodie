@@ -80,7 +80,17 @@ async function withGemini(env, { image, text, mime }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!(await checkUser(request, env))) return json({ error: "Inicia sesión otra vez" }, 401);
+  // Sin estas variables la función fallaba con un 500 de Cloudflare sin explicación.
+  const faltan = ["SUPABASE_URL", "SUPABASE_ANON_KEY"].filter((k) => !env[k]);
+  if (!env.GEMINI_API_KEY && !env.AI) faltan.push("AI (binding de Workers AI)");
+  if (faltan.length) {
+    return json({ error: "Falta configurar el servidor", detail: `Variables sin definir en Cloudflare Pages: ${faltan.join(", ")}` }, 500);
+  }
+  let ok;
+  try { ok = await checkUser(request, env); } catch (e) {
+    return json({ error: "No se pudo comprobar la sesión", detail: String(e).slice(0, 200) }, 502);
+  }
+  if (!ok) return json({ error: "Inicia sesión otra vez" }, 401);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Petición no válida" }, 400); }
   const { image, text, mime } = body;
