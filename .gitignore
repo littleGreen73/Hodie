@@ -11,6 +11,7 @@ desktop.ini
 # Entorno y secretos
 .env
 .env.*
+.env.test
 !.env.example
 
 # Logs y temporales
